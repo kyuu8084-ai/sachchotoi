@@ -1,0 +1,256 @@
+# Redline Works — Motorsport Vortex Hero: exact recreation brief
+
+Build a single full-screen, scroll-pinned portfolio hero for a fictional motorsport ad studio called "Redline Works" (Turin). Fourteen slightly curved campaign cards sit on a 3D spiral that winds back into one bright point of light on a near-black stage. Scrolling flies the spiral forward so the next card comes to the front; the giant title, the counter and a vertical progress meter follow it. Clicking a card makes it peel out of the spiral and fly into a large panel on the left while a case study rises in on the right. A light theme, an Index list and a Contact pop-up complete it. Rebuild it exactly as described below: every value is taken from the final source.
+
+The page is one HTML file with plain DOM for the interface and three.js (r170, WebGL, one full-screen canvas) for the spiral, the cards and the light. No other libraries.
+
+## 1. Assets
+
+### 1.1 Card photographs (14)
+
+Each card draws one photograph into a 1024 × 640 canvas texture. Load every image with crossOrigin "anonymous" (the canvas is uploaded to WebGL, so it must not be tainted). All are 3:2 photographs, 1400 px wide, served as WebP through the Higgsfield image proxy:
+
+| # | File key | Subject | URL |
+|---|---|---|---|
+| 1 | 01-night-apex | Night Apex card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103550_87807193-0fab-4742-b4f7-923833265392.png&w=1400&q=85 |
+| 2 | 06-trails | Long Exposure card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103610_5d11ee19-9499-4179-90fc-1413a5efc8ba.png&w=1400&q=85 |
+| 3 | 05-flag | Flagfall card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103607_548f6621-24b2-4d58-b632-ad355220074b.png&w=1400&q=85 |
+| 4 | 04-wheel | Paddle Shift card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103603_e0ef6452-7d30-4d20-ad53-7508a7bab5bf.png&w=1400&q=85 |
+| 5 | 03-tyres | Kerbline card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103559_56e5d0e1-0ef8-4705-a4d9-78c8dbbfac67.png&w=1400&q=85 |
+| 6 | 07-garage | Pit Nine card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103613_2dad73ed-2d8b-44aa-a248-9b17ed03f6bc.png&w=1400&q=85 |
+| 7 | 02-helmet | Visor Labs card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103556_66fe5b44-a84d-4105-859f-7d5cdcc89421.png&w=1400&q=85 |
+| 8 | 08-rally | Gravel Hour card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103615_a2bbd679-09fc-4324-b160-cc8f03da5fde.png&w=1400&q=85 |
+| 9 | 09-kart | Kart Nove card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103619_7c4b6eb1-5b11-47ec-926f-5cd2b0c31bc0.png&w=1400&q=85 |
+| 10 | 10-roadster | Rosso 62 card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103621_c9ec1a28-4ac5-4385-b0c3-02acaf769155.png&w=1400&q=85 |
+| 11 | 11-lights | Lights Out card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103624_6c529109-b869-4a9e-8a79-9940eb36a9d8.png&w=1400&q=85 |
+| 12 | 12-brake | Hot Disc card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103631_95849c33-33f8-4b00-95df-c694e8d67d8e.png&w=1400&q=85 |
+| 13 | 13-desert | Dune Seven card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103634_fc54e337-e03a-4486-91ae-ee19bd8e3167.png&w=1400&q=85 |
+| 14 | 14-pitboard | Pitwall Radio card photo | https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_103636_540ca6b3-615b-4d3a-a0ec-05344061293f.png&w=1400&q=85 |
+
+### 1.2 Font
+
+One family for everything: **Anybody** (variable, weight 100–900, width/stretch 50–150 %), Google Fonts: https://fonts.google.com/specimen/Anybody — CSS: https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap . Self-host the latin woff2 and declare it as the family name "Anybody Variable" with font-weight 100 900 and font-stretch 50% 150%, font-display swap. The canvas card art uses the same font, so wait for document.fonts.load('800 64px "Anybody Variable"') and document.fonts.load('900 100px "Anybody Variable"') before drawing the final card art.
+
+### 1.3 Library
+
+three.js r170 as an ES module (https://unpkg.com/three@0.170.0/build/three.module.min.js), mapped through an import map to the bare name "three".
+
+## 2. Document head and colour tokens
+
+Title "Redline Works — Motorsport Ad Studio", viewport width=device-width initial-scale=1, meta theme-color #0d0809 (switch it to #f5f3f2 in light mode). html and body background #0d0809 (#f5f3f2 in light mode), margin 0. Global box-sizing border-box; buttons inherit font and colour and use cursor pointer; links inherit colour with no underline; focus-visible outline 2 px currentColor with 3 px offset.
+
+The root element is a main element with class vx, attribute data-theme ("dark" by default, remembered in localStorage under the key "rw-theme") and the custom property --n = 14.
+
+| Token | Dark (default) | Light |
+|---|---|---|
+| --bg | #0d0809 | #f5f3f2 |
+| --fg | #f5f3f2 | #151112 |
+| --soft | rgba(245,243,242,.74) | rgba(21,17,18,.74) |
+| --mute | rgba(245,243,242,.5) | rgba(21,17,18,.52) |
+| --line | rgba(255,255,255,.12) | rgba(21,17,18,.12) |
+| --glass | rgba(34,28,29,.5) | rgba(255,255,255,.5) |
+| --glass-h | rgba(42,34,35,.82) | rgba(255,255,255,.82) |
+| --shadow | 0 18px 50px -18px rgba(0,0,0,.8) | 0 18px 50px -18px rgba(40,18,20,.35) |
+
+Shared tokens: --ease cubic-bezier(.22,1,.36,1); --spring cubic-bezier(.34,1.36,.64,1); --gut clamp(16px,3vw,40px); --brand clamp(44px,6.6vw,96px). Root font: "Anybody Variable", system-ui, sans-serif, 15 px, line-height 1.4, antialiased. color-scheme follows the theme.
+
+## 3. Page structure and scroll length
+
+The main element is position relative, overflow clip, height calc(100svh + (14 − 1) × 46svh) — the scroll runway. Inside it one div (the pin) is position sticky, top 0, height 100svh, min-height 560 px, overflow clip. Everything below lives inside the pin, in this order:
+
+1. Stage: absolute, inset 0, cursor grab (pointer while a card is hovered, grabbing while pressed), touch-action pan-y, focusable (tabindex 0, role group, aria-roledescription carousel, aria-label "14 campaigns. Scroll or use the arrow keys to move through them, Enter to open the one in front."). The WebGL canvas fills it (display block, 100 % × 100 %). Keyboard focus draws an inset 2 px ring in --fg with radius 22 px, 10 px inside the edges.
+2. Top bar (header).
+3. Caption block (bottom left).
+4. Vertical progress meter (right edge).
+5. Follow pill (fixed, follows the cursor).
+6. Case-study layer (dialog).
+7. Index list (dialog).
+
+Scroll progress p = clamp(−rect.top / (mainHeight − pinHeight), 0, 1) × 13, where rect is the main element's bounding rect. So each card owns 46 svh of scroll.
+
+## 4. Top bar
+
+Absolute, top/left/right 0, padding 22 px var(--gut), a two-column grid (1fr auto), items aligned to the start, pointer-events none except on its controls, z-index 3.
+
+- Wordmark (link to "/"): "Redline Works", weight 820, font-stretch 72 %, size clamp(28px,2.6vw,38px), line-height 1, letter-spacing −.035em.
+- Tagline under it: "Motorsport ad studio, Turin", 13 px, colour --mute, margin-top 6 px.
+- Navigation (column 2, spanning both rows, flex, gap 6 px), three glass pills, each 38 px tall, padding 0 16 px, 1 px --line border, radius 999 px, background --glass with backdrop-filter blur(14px) saturate(1.4), 14 px weight 560; hover and expanded state use --glass-h; pressed scale .95 (.18 s --ease).
+  1. Theme button: 38 × 38 circle, an 18 px stroked icon (stroke 1.6, round caps). It holds a sun (circle r 3.6 at 10,10 plus eight rays) and a moon (path "M15.6 12.4A6.2 6.2 0 0 1 7.6 4.4a6.2 6.2 0 1 0 8 8Z"). In dark mode the moon shows and the sun is rotated 90° and scaled .5 at opacity 0; in light mode the moon is rotated −70°, scaled .5 at opacity 0. Transform .5 s --spring, opacity .25 s --ease.
+  2. "Index" with a superscript "14" (10 px, --mute, tabular numbers).
+  3. "Contact", which opens a pop-up anchored under it on the right: width min(320px, 100vw − 32px), padding 18 px, 1 px --line border, radius 20 px, --glass-h with blur(22px) saturate(1.5), --shadow, transform-origin (100 % − 40 px) 0. Closed: opacity 0, translateY(−4px) scale(.94); open: none, transitions .18 s opacity and .22 s transform on --ease. Its children fade up 6 px (.2 s / .3 s), the 2nd child delayed .04 s and the 4th .08 s. Content: the paragraph "We make race campaigns people stop to watch. Fourteen projects, five seasons, one rule: if it looks slow, shoot it again." (14 px, line-height 1.5, --soft, 14 px bottom margin); a full-width 44 px outlined pill button showing "hello@redlineworks.studio" with a 20 px copy icon that, after a successful clipboard write, cross-fades (.15 s) into a check mark drawn by stroke-dashoffset 18 → 0 (.35 s, .05 s delay) for 1.8 s, announced in a polite live region as "Email copied"; then a row of links "Instagram", "LinkedIn", "Vimeo" (13 px, --mute, gap 16 px, hover --fg).
+
+Index and Contact close each other. Escape closes both and any open case.
+
+Load animation of the top bar: every direct child plays "vx-in" (from opacity 0 and translateY(12px)) for .9 s on --ease, fill backwards; the tagline is delayed .08 s and the nav .16 s.
+
+## 5. Caption block (bottom left)
+
+Absolute, left var(--gut), bottom clamp(22px,4.5vh,44px), width min(680px,62vw), pointer-events none, z-index 2. Its children play vx-in for 1 s on --ease with a .35 s delay. Top to bottom:
+
+1. Counter, 15 px weight 600 tabular numbers in --fg, 14 px bottom margin: a rolling number and "/ 14". The rolling number is a 1.3 em tall window (overflow hidden) over a vertical strip of "01" … "14"; the strip moves translateY(−index × 1.3em) over .55 s --ease.
+2. Meta-line stack (22 px tall, position relative): one absolutely placed line per campaign, "<role> · <channels> · <year>", 15 px weight 460 in --soft, no wrapping.
+3. Hint: "Scroll to travel · click a card to open", 13 px in --fg, 12 px top margin. It fades out (.5 s) for good once the scroll progress passes .05.
+4. Title stack, margin-top clamp(22px,4.6vh,46px), height --brand × 1.02: one absolutely placed heading per campaign — a colour dot (0.26 em circle in the campaign colour) then the brand name, weight 780, font-stretch 72 %, size --brand, line-height .98, letter-spacing −.04em, gap .2em, no wrapping, with a soft text-shadow 0 2px 30px of the background colour at 70 %.
+
+Stack items (meta lines and titles) all switch together. Each item is opacity 0 and translateY(42 %) by default; items before the current one sit at translateY(−42 %); the current item is opacity 1 with no transform. Transitions: opacity .3 s and transform .6 s on --ease, the incoming item delayed .06 s. So the old title slides up and fades while the new one slides up from below.
+
+The current index = round(clamp(displayed position, 0, 13)) — it follows the animated spiral, not the raw scroll.
+
+## 6. Vertical progress meter (right edge)
+
+Absolute, right calc(var(--gut) − 6px), vertically centred (top 50 %, translateY(−50 %)), a row of a tick column and a thin bar, gap 8 px, z-index 2. Load: it rises 12 px and fades in (1 s, --ease, .45 s delay) while staying centred.
+
+- Ticks: 14 buttons stacked vertically, each 26 × 30 px, each drawing a 2 × 17 px rounded vertical line (right 6 px, top 7 px) in --fg at opacity .25. Hover: scaleX 1.6 and opacity .6. The current tick: scaleX 1.6, opacity 1 and the campaign colour. Transitions .3 s --spring. Hovering shows a tooltip to the left with the brand name (12 px weight 600, --fg background, --bg text, radius 8 px, padding 5 × 9 px; fades in .15 s and slides 4 px). Clicking a tick smooth-scrolls to that campaign.
+- Bar: 1 px wide, 14 × 30 px tall, --line background, filled from the top by an inner --fg bar with scaleY = clamp(displayed position / 13, 0, 1), updated every frame.
+
+## 7. The 3D scene
+
+### 7.1 Renderer and camera
+
+WebGLRenderer with antialias, no alpha, high-performance power preference, output colour space linear sRGB, pixel ratio min(devicePixelRatio, 1.75), clear colour = the stage colour. One PerspectiveCamera at the origin looking down −z, near .05, far 120. The canvas re-sizes with a ResizeObserver on the stage; an IntersectionObserver and visibilitychange pause the render loop when the hero is off screen or the tab is hidden. Each frame uses dt = min(.05 s, real frame time).
+
+### 7.2 Spiral rig (the shape)
+
+Two rigs, picked by aspect ratio (width / height < .85 = tall):
+
+| Value | Wide screens | Tall screens |
+|---|---|---|
+| axis (x, y) | (1.6, −.45) | (.65, −.75) |
+| radius r | 2.8 | 2.45 |
+| angle step per card | .8 rad | .82 rad |
+| depth step dz | 1.35 | 1.4 |
+| front depth z0 | −5.4 | −6.4 |
+| tilt | .86 | .95 |
+| front angle θ0 | 2.75 rad | 1.95 rad |
+| direction | −1 | −1 |
+| camera fov | 50° | 64° |
+
+For card j, its spiral slot is X = ((j − disp) mod 14), and if X > 11.5 then X −= 14 (so the card that just passed sits at negative X). Its angle U = θ0 + direction × X × step × (1 − warp × .06) + spin, its depth z = z0 − X × dz × (1 + warp × .2), and its position (axis.x + r·cos U, axis.y + r·sin U, z). With direction −1 the front card sits on the left and the following cards climb over the top, down the right side and recede into the light; the stage stays clear behind the title.
+
+Orientation: the card's normal n = normalize(−cos U, −sin U, tilt × (1 + hover × .35)) — every card leans in toward the spiral's axis and toward the camera. Up = normalize(worldUp − n·n.y), right = up × n; build the rotation from (right, up, n).
+
+The light (the "core") sits at (axis.x, axis.y, z0 − dz × 12), far behind the last card; project it to screen pixels every frame for the background shader.
+
+### 7.3 Motion state (all exponential, frame-rate independent)
+
+- Target = scroll progress p (0…13). Displayed position disp eases to it: disp += (target − disp) × (1 − e^(−6·dt)) (40 instead of 6 with reduced motion).
+- Load intro: disp starts at −5.5 (0 with reduced motion) and eases to 0, so on load the whole spiral flies forward out of the light and the cards sweep round into place — about 1 s to settle.
+- Velocity v = Δdisp / dt; warp eases toward clamp(|v| × .32, 0, 1.3) at rate 5. Fast scrolling spreads the spiral (cards farther apart in depth, slightly tighter angles) and bends the cards harder.
+- Spin += dt × .03 × (1 − openAmount × .7): the whole spiral turns very slowly by itself.
+- Travel = disp × .5 + time × .04 (rings in the background drift outward).
+- openAmount eases to 1 while a case is open, 0 otherwise, at rate 5.
+- Pointer parallax: the pointer in −1…1 over the pin (y up) is eased into "look" at rate 3; camera rotation x = look.y × .035, y = −look.x × .05 (zero with reduced motion). Leaving the stage resets the pointer to 0.
+- Accent colour = the colour of the card at round(disp) mod 14 (or of the open card), lerped at rate 3; it tints the light.
+
+### 7.4 Cards
+
+Geometry: a plane 2.5 × 1.5625 (16:10) with 40 width segments, bent around a vertical axis every frame when the curvature changes: for curvature k, x' = sin(x·k)/k, z' = (1 − cos(x·k))/k, normal (−sin(x·k), 0, cos(x·k)); flat when k < 1e−4. Curvature k = .42 × (1 + warp × .9) × (1 − hover × .25) × (1 − smoothstep(.12, .85, openProgress)). The texture is the 1024 × 640 canvas (no colour-space conversion, anisotropy up to 8, trilinear mipmaps). Material: double-sided, transparent ShaderMaterial.
+
+Card fragment shader, in words: compute a rounded-rectangle distance with corner radius .085 in card units and anti-alias it with fwidth × 1.2 (discard below .002 coverage). Front face shows the texture (the card's solid colour until the photo has loaded); the back face shows the card colour × .58. Lighting: facing = clamp(dot(N, V)); col × (.84 + .16 × facing); add lit-colour × (edgeGlow × .3 + fresnel × .22) × (.35 + lambert toward the core), where edgeGlow = smoothstep(−.05, 0, distance) and fresnel = (1 − facing)³. A glint band g = u × .85 + v × .4 − glint adds lit-colour × .2 × e^(−60 g²) while glint is between −.4 and 1.6. Hover adds .035. Finally mix toward the stage colour by the fog amount and output alpha = coverage × card alpha. Lit colour is (1, .96, .95) in dark mode and white in light mode.
+
+Visibility per card: back = smoothstep(1.5, 11, X); front fade = smoothstep(−.95, −.25, X) × (1 − back × .9) × (1 − smoothstep(9.5, 11.3, X)); dim = 1 − openAmount × (1 − openProgress) × .6; alpha = (frontFade + (1 − frontFade) × openProgress) × dim. Fog = min(1, back × .35 × (1 − openProgress) + openAmount × (1 − openProgress) × .6). Hidden below alpha .002.
+
+Hover (desktop mouse only): a raycast against cards with alpha > .35 picks the card under the pointer. The hovered card's hover value eases to 1 at rate 9: it slides .32 toward the axis and .3 toward the camera, straightens (tilt × 1.35, curvature × .75), scales 1.035, and a glint sweeps across it (glint restarts at −.4 and grows 2.2 per second). The follow pill appears (section 8).
+
+### 7.5 Opening a card (shared-element flight)
+
+On click (a press without dragging) or Enter on the stage, or a click on an Index row:
+
+- The case layer opens, the page scrolls instantly to that campaign, and the card's openProgress animates 0 → 1 over .95 s with ease-in-out-cubic (closing: 1 → 0 over .85 s with ease-out-quart; with reduced motion .32 s as a cross-fade).
+- Target: a point in front of the camera that maps the card exactly onto the left slot rectangle. Slot width F = max(40, min(slotWidth, slotHeight × 1.6)); distance D = 2.5 × viewportHeight / (2 × F × tan(fov/2)); the slot centre is converted to world units at that distance and transformed by the camera matrix.
+- Position = lerp(spiral position, target, progress) plus an arc toward the camera of sin(π × progress) × .7. Rotation = slerp(spiral orientation, camera orientation with a pointer tilt of (pointer.y × .1, −pointer.x × .14), progress), plus a roll around the view axis of sin(π × progress) × .22 × ±1 (random sign per flight). The card flattens as it travels and is drawn on top (no depth test once progress > .02).
+- Everything else dims: the other cards fade and fog by openAmount, the background darkens by 60 %, the spin slows to 30 %.
+- Switching cases with the arrows sends the previous card back (to 0) and the new one out (to 1) at the same time.
+
+### 7.6 Background shader (full-screen triangle behind everything)
+
+With p = (pixel − corePixel) / screenHeight, r = |p|, a = atan(p):
+- vignette = smoothstep(1.3, .15, length((uv − .5) × (aspect, 1)));
+- rays = ((.5 + .5 sin(9a + 2·S)) × (.5 + .5 sin(23a − 3·S + 1.7)))³ × e^(−2.4 r) × smoothstep(0, .14, r), where S = spin × 2 + disp × .15;
+- rings = (1 − |fract(log(r + .001) × 2.4 − travel) − .5| × 2)^22 × smoothstep(.06, .35, r) × e^(−1.1 r) — thin rings that move outward while you scroll;
+- halo = e^(−5.2 r); core = e^(−260 r²); tint = mix((1, .96, .95), accent, .5).
+- Dark: colour = stage × mix(.5, 1, vignette) + tint × (halo × .26 + rays × .15) + white × rings × .04 + (1, .97, .96) × core × .72, then × (1 − openAmount × .6).
+- Light: colour = stage × mix(.9, 1, vignette), mixed toward mix(white, accent, .2) by halo × .3, plus white × (rays × .09 + core × .3) minus .025 × rings, then mixed toward (.955, .95, .94) by openAmount × .55.
+- Film grain: ± hash noise per pixel per frame, amplitude .04 dark / .028 light.
+
+## 8. Card art (drawn in a 1024 × 640 canvas per card)
+
+Background = the campaign colour. Margin m = 30. Text uses Anybody with canvas fontStretch; a "fit" helper shrinks the font 2 px at a time until every line fits the width. The brand pill helper draws the brand name (weight 800, condensed, letter-spacing −2 %) with a ring dot before it: an outer circle of radius size × .36 in the ink colour and an inner dot of radius × .42 in the card colour.
+
+- **band**: the photo in a rounded rect (radius 20) from (30, 168) to the bottom/right margins, vertical focus fy. The headline (weight 800, condensed, start 70 px, max width 640, letter-spacing −2.5 %, line-height .94) is centred vertically in the top 168 px band, left at 42 px, in the ink colour. The brand pill sits right-aligned at (1024 − 40, 64), size 38.
+- **side**: the photo fills x 250 → right margin, full height inside the margins (radius 20). The headline is set upper-case, weight 900, extra-condensed, start 116 px, rotated −90° and running up the left strip from (38, 606), line-height .88. Pill: white text at (1024 − 56, 74), size 32.
+- **full**: the photo fills the card inside 18 px (radius 22), darkened by a gradient from transparent at 38 % height to rgba(0,0,0,.62) at the bottom. The headline is white (weight 800, condensed, start 76 px, letter-spacing −3 %, line-height .92), bottom-left at x 58, last baseline 62 px above the bottom. A solid pill in the campaign colour (54 px tall, radius 27, width = name + 70) sits at the top right (top 40) with the brand ring-dot label inside it in the ink colour, size 30.
+
+## 9. The 14 campaigns (order = spiral order)
+
+| # | Brand (big title) | Title | Card headline | Layout | Colour | Ink | Photo focus fy | Role | Channels | Year | Stats | Case text |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Night Apex | Late Brake, Early Apex | Late brake, / early apex. | band | #D01C35 | #FFF3F1 | 0.55 | Race campaign | TV · Digital · OOH | 2026 | +42% ticket sales; 1 wet night shoot | A night-race launch shot in one wet session. Every frame was lit by the circuit's own floodlights and the car's tail lights, nothing else. |
+| 2 | Long Exposure | Speed Connects Us | Speed / connects us. | full | #FF5A3C | #FFF6F0 | 0.6 | Series film, stills | Film · Social · OOH | 2026 | 9M film views; 30 s per exposure | A night series told only in light. Thirty-second exposures turn every lap into one red line across the city. |
+| 3 | Flagfall | Finish Is a Mindset | Finish / is a mindset | side | #E5E5E0 | #141414 | 0.4 | Brand platform | OOH · Print · Social | 2026 | 18k new members; +27% renewals | A members' club for amateur racers. One flag, one idea: the last lap is the one people remember. |
+| 4 | Paddle Shift | Control Creates Freedom | Control / creates freedom. | band | #A3967F | #141414 | 0.45 | Product launch, CGI | Digital · Retail · Social | 2025 | 2 days to sell out; 4.9 average rating | Launch campaign for a sim-racing wheel built like the real thing. We filmed it in a real cockpit and never told anyone which was which. |
+| 5 | Kerbline | Grip Builds Speed | Grip / builds speed. | full | #B3122B | #FFF1F1 | 0.45 | Campaign, OOH | OOH · Print · Retail | 2025 | +31% season sales; 600 garage posters | Tyres sold the honest way: stacked, scuffed and shot after a full race weekend, with the rubber still warm. |
+| 6 | Pit Nine | Same Passion | Same / passion. | side | #7A1020 | #FFEDEF | 0.5 | Team identity | Film · Social · Print | 2025 | 3× sponsor enquiries; 1 garage | A new identity for a privateer team that works out of one garage. The car stays under its cover until the lights go out. |
+| 7 | Visor Labs | Built for More | Built / for more. | band | #E5E5E0 | #141414 | 0.4 | Product film, stills | TV · Digital · Retail | 2025 | 12M impressions; 9 months of testing | A helmet launch filmed like a portrait. Rim light, a quiet workbench and a shell that took nine months to get right. |
+| 8 | Gravel Hour | Different Conditions | Different / conditions. | full | #A3967F | #141414 | 0.5 | Rally campaign | Film · OOH · Social | 2024 | +58% spectators; 14 forest stages | A rally series sold on the one thing the track can't give you: weather, dust and a forest stage at golden hour. |
+| 9 | Kart Nove | Start Small, Brake Late | Start small, / brake late | side | #FF5A3C | #FFF6F0 | 0.55 | Campaign, stills | OOH · Social | 2024 | 2.1k new juniors; +40% weekend bookings | A karting school for kids who already know every racing line. Shot at track level, where the drivers sit. |
+| 10 | Rosso 62 | Old Soul, New Lap | Old soul, / new lap. | band | #949291 | #111111 | 0.55 | Heritage film | Film · Print · Events | 2024 | 640k film views; 62 years later | A restored 1962 roadster brought back to the paddock it raced from. Shot on film, in the morning, with the doors open. |
+| 11 | Lights Out | Five Reds, Then Go | Five reds, / then go. | full | #D01C35 | #FFF3F1 | 0.35 | Season opener | TV · Cinema · OOH | 2023 | 21M live viewers; 5 seconds of silence | The season opener told in the five seconds before the start. Five red lights, one empty grid and a stadium holding its breath. |
+| 12 | Hot Disc | Stop Harder | Stop / harder | side | #F2F0EA | #B3122B | 0.5 | Product campaign | Print · Digital | 2023 | +36% dealer orders; 900° disc temperature | Carbon brakes photographed at working temperature. We waited for the disc to glow, then had four seconds to shoot. |
+| 13 | Dune Seven | Sand in the Gearbox | Sand in / the gearbox. | band | #C9A27A | #141414 | 0.5 | Rally raid film | Film · OOH · Social | 2023 | 7 days in the dunes; 3M organic views | Seven days, one truck and a desert that rewrites the route every night. The film is cut from 40 hours of onboard footage. |
+| 14 | Pitwall Radio | Box, Box, Box | Box, / box, box. | full | #7A1020 | #FFEDEF | 0.5 | Podcast identity | Audio · Social · OOH | 2023 | 480k weekly listeners; +64% subscribers | An identity for a race-strategy podcast. Every poster is a blank pit board, filled in live by listeners on race day. |
+
+## 10. Follow pill and pointer
+
+A fixed, pointer-events-none pill follows the cursor with easing: each frame the position moves 22 % of the way to the pointer (translate3d). The pill (--fg background, --bg text, 13 px weight 620, padding 8 × 13 × 8 × 10, radius 999, --shadow) shows a coloured 8 px dot, the brand name and a dimmed "View" (weight 480, opacity .55). It sits 18 px right and below the cursor; hidden at scale .6 / opacity 0, shown at scale 1 with .16 s opacity and .24 s --spring transform, only while a card is hovered and no case is open. The native cursor always stays visible. On touch-only devices the pill is not shown.
+
+Dragging on the stage with the mouse (more than 5 px) scrolls the page: scrollBy(0, −(dy × 2.2 + dx × 1.4)) per move, and the click is cancelled.
+
+Scroll snapping: 170 ms after the last scroll event, if the hero is still pinned on screen, no case or index is open and the position is more than .01 away from a whole card, smooth-scroll to the nearest card.
+
+While a case or the index is open, wheel and touchmove are blocked (preventDefault) except inside the case panel or the index list.
+
+Keyboard on the stage: ArrowDown/ArrowRight/PageDown = next card, ArrowUp/ArrowLeft/PageUp = previous, Home = first, End = last, Enter or Space = open the front card. Inside an open case the arrow keys move to the previous/next case (wrapping).
+
+## 11. Case-study layer
+
+A dialog layer (absolute, inset 0, z-index 4) that is inert and pointer-events none until open; clicking its empty background closes it. While open, the nav, caption and meter fade out (opacity 0, translateY(8px); the nav −8 px, the meter slides 8 px right).
+
+- Slot (left): absolute, left clamp(16px,4vw,72px), right calc(min(420px, max(34vw,300px)) + var(--gut) + clamp(24px,4vw,72px)), top 104 px, bottom 80 px. It is only a measuring box: the WebGL card flies into it.
+- Panel (right): absolute, right var(--gut), top 104, bottom 80, width min(420px, max(34vw,300px)), a vertically centred column, fading in .22 s. Each child rises 16 px and fades in (.75 s --ease) with delay i × 55 ms + .42 s:
+  0. "● Case 0N / 14 · year" (13 px weight 560, --mute, the dot 8 px in the campaign colour).
+  1. Brand name, weight 780, stretch 72 %, clamp(42px,4.8vw,76px), line-height .96, letter-spacing −.04em, margins 14 px top 4 px bottom.
+  2. Title, 20 px weight 560.
+  3. Paragraph (15 px, line-height 1.55, --soft, max 40ch, 18 px top margin).
+  4. Two stats in a two-column grid above a 1 px --line rule (26 px top margin, 20 px padding-top): the value 36 px weight 720 stretch 80 % tabular, the label 13 px --mute. Values count up from 0 over .9 s with ease-out-cubic, starting .42 s after opening (prefix and suffix kept, decimals preserved).
+  5. A two-row list "Role" and "Channels" (14 px, label --mute left, value weight 540 right, rows separated by 1 px --line rules, 10 px padding).
+  6. Action row (24 px top margin, wraps if needed): a solid "Full case study ↗" pill (46 px tall, --fg background, --bg text, 14 px weight 620, no wrapping; the arrow nudges 2 px up-right on hover with --spring) and two 46 px round glass buttons (previous / next) with chevrons.
+- Close button: 42 px round glass button at top 18 px, right var(--gut), with an ×. Closed it is scale .8 rotate −45° at opacity 0; when the case opens it springs in after .3 s (.35 s --spring).
+
+## 12. Index list
+
+A dialog anchored at left var(--gut), top 96 px, bottom clamp(22px,4.5vh,44px), width min(480px, 100% − 2 × gut), content aligned to the bottom. The list (padding 10 × 22, radius 22, 1 px --line border, background = --bg at 78 % with blur(24px) saturate(1.4), --shadow, scrolls internally) appears from translateY(10px) scale(.97) (.2 s opacity, .35 s transform, origin bottom-left). Rows fade up 8 px with a stagger of i × 18 ms + 60 ms and are separated by --line rules. Each row is a button in a grid (24 px | 9 px | auto | 1fr | auto, gap 12, padding 11 px 0, 16 px, --mute): "01" (12 px tabular), a 9 px colour dot, the brand (weight 680, stretch 86 %), the title (14 px, opacity .8, ellipsis), the year (12 px). Hover, focus and the current row turn --fg; the dot scales 1.35 (--spring) and the brand slides 4 px right. Hovering or focusing a row scrolls the spiral to that campaign; clicking opens it. While open, the caption fades out.
+
+## 13. Tablet and mobile
+
+At 761 px and wider the desktop layout applies (tablets in portrait use the tall rig automatically because their aspect is below .85). At 760 px and below:
+- --brand clamp(38px,11.5vw,56px); top bar padding-top 18 px; wordmark 24 px; the nav stays on the first row and the tagline (12 px, no wrap) spans the full second row; pills 36 px tall with 13 px text.
+- Caption: full width minus gutters, bottom 46 px; counter 13 px with 8 px gap; meta lines wrap (14 px, stack 40 px tall); title stack margin-top 10 px; the hint is hidden.
+- Meter: becomes a full-width 1 px horizontal bar at the bottom (bottom 22 px) filling with scaleX; the ticks are hidden.
+- Case: the slot is on top (left/right gutters, top 88 px, height (100vw − 2 gutters) / 1.6); the panel follows below it (top 88 + slot height + 12 px), scrolls internally, starts at the top, padding 8 px 0 32 px. Brand 44 px, title 17 px, paragraph 14 px, stats 30 px. Close button top 16 px.
+- Index: top 80 px, padding 6 × 16, the title column hidden.
+
+## 14. Reduced motion and fallbacks
+
+prefers-reduced-motion: every CSS animation and transition runs in .001 ms; the spiral starts at its final position, the displayed position follows the scroll almost instantly (rate 40), no warp, no spin, no pointer parallax, no glint, the background rings stop drifting, and cards cross-fade into the case slot instead of flying. If WebGL cannot start, show a horizontal scrolling row of the 14 card images (each min(60vw,420px) wide, radius 16, 16 px gap) as buttons that open the cases.
+
+## 15. Acceptance checklist
+
+- On load: the spiral flies out of the light into place in about 1 s; the top bar fades up first, the caption at .35 s, the meter at .45 s.
+- One wheel notch moves exactly one card forward and settles on it; the counter rolls, the title and meta line slide up, the progress bar fills, the hint is gone.
+- The front card is on the left; the next cards arc over the top and down the right side into the light; nothing covers the big title.
+- Hovering a card lifts it toward you with a glint and shows the "Brand · View" pill; the system cursor stays visible.
+- Clicking a card flies it, flattening and rolling slightly, into the left panel; the case text rises in one line after another and the stats count up; the close button springs in; closing sends the card back.
+- The theme button switches the stage, light and interface to the light palette and remembers it.
+- Index and Contact pop-ups open, stagger in and close each other; Escape closes everything.
+- 1440 × 900, 768 × 1024 and 390 × 844 all show every element without overlap or horizontal scroll.

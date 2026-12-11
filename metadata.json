@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Đọc \u0026 Trẻ - Thói quen \u0026 Gu Sách Giới Trẻ",
+  "description": "Khám phá thói quen đọc sách và các thể loại sách được giới trẻ Việt quan tâm qua số liệu thực tế, phân tích chuyên sâu và khảo sát tương tác.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
